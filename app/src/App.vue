@@ -24,6 +24,7 @@ import QuadViewsTab from './components/tabs/QuadViewsTab.vue'
 import TurboTab from './components/tabs/TurboTab.vue'
 import ScreenshotsTab from './components/tabs/ScreenshotsTab.vue'
 import MirrorUtility from './components/MirrorUtility.vue'
+import HeadCursorTab from './components/tabs/HeadCursorTab.vue'
 import { exportConfigFile, loadDebugSources, loadLogSnapshot, loadOpenXrLayers, loadRuntimeStatus, loadSeenApps, loadRuntimePacing, loadTurboMetrics, type LogSnapshot, type OpenXrLayerSnapshot } from './lib/commands'
 import { createDebugPackage, saveDebugPackage } from './lib/debugPackage'
 import { errorText } from './lib/errors'
@@ -127,9 +128,20 @@ const screenshotsActive = computed(() => store.state.config.core.screenshot.bind
     : binding.type === 'device' && !!binding.deviceGuid.trim() && !!binding.inputPath.trim(),
 ))
 
+function enabledProfileCount(moduleId: ModuleId | 'mirror') {
+  const module = store.state.config.modules[moduleId]
+  if (!module) {
+    return 0
+  }
+  return module.profiles.filter((profile: any) => profile.enabled).length
+}
+
 function enhancementActive(moduleId: ModuleId | 'mirror') {
   const module = store.state.config.modules[moduleId]
-  return module.enabled || module.profiles.some(profile => profile.enabled)
+  if (!module) {
+    return false
+  }
+  return 'enabled' in module && module.enabled || enabledProfileCount(moduleId) > 0
 }
 
 function enhancementStatus(moduleId: ModuleId | 'mirror') {
@@ -227,6 +239,13 @@ const tabs = computed(() => [
     subtitle: t('app.tabs.framegen.subtitle'),
     status: enhancementStatus('framegen'),
     enhancementActive: enhancementActive('framegen'),
+  },
+  {
+    id: 'headCursor' as const,
+    label: t('app.tabs.headCursor.label'),
+    subtitle: t('app.tabs.headCursor.subtitle'),
+    status: enhancementStatus('headCursor'),
+    enhancementActive: enhancementActive('headCursor'),
   },
   {
     id: 'pivotxr' as const,
@@ -695,6 +714,14 @@ async function confirmResetConfig() {
           @sync-turbo-profile-name="store.syncTurboProfileName"
           @rediscover-runtime="store.rediscoverRuntimePacing"
           @clear-turbo-metrics="store.clearTurboMetricsSessions"
+        />
+        <HeadCursorTab
+          v-else-if="store.state.activeTab === 'headCursor'"
+          :config="store.state.config.modules.headCursor!"
+          :applications="store.state.config.applications"
+          @add-profile="store.addHeadCursorProfile"
+          @remove-profile="store.removeHeadCursorProfile"
+          @sync-profile-name="store.syncHeadCursorProfileName"
         />
         <PivotXrTab
           v-else-if="store.state.activeTab === 'pivotxr'"
