@@ -53,7 +53,7 @@ const sections: { label: MessageKey; groups: SidebarGroup[] }[] = [
     label: 'app.sidebar.enhancements',
     groups: [
       { id: 'performance', label: 'app.sidebar.performance', tabs: ['quadviews', 'turbo', 'crop', 'framegen'] },
-      { id: 'look-and-feel', label: 'app.sidebar.lookAndFeel', tabs: ['depthxr', 'image', 'pivotxr'] },
+      { id: 'look-and-feel', label: 'app.sidebar.lookAndFeel', tabs: ['depthxr', 'image', 'pivotxr', 'headCursor'] },
     ],
   },
 ]

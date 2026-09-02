@@ -63,6 +63,10 @@
       "label": "선명도 및 색상",
       "subtitle": "이미지를 선명하게 하고 색상 조정"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "머리 움직임으로 마우스 커서 조작"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "회전 조정 - 후방을 확인하십시오!"

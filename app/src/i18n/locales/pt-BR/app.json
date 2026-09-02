@@ -65,6 +65,10 @@
       "label": "Nitidez e cor",
       "subtitle": "Deixe a imagem mais nítida e ajuste as cores"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "Controle o cursor do mouse ao mover a cabeça"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "Ajuste de rotação - cuide das suas seis horas!"

@@ -819,6 +819,37 @@ struct MirrorResolvedSettings : MirrorSettings {
     std::vector<InputBinding> bindings;
 };
 
+// Head-controlled mouse cursor: reads HMD yaw/pitch deltas and sends
+// relative mouse movement through Windows SendInput.
+struct HeadCursorSettings {
+    bool enabled{false};
+    double yaw_sensitivity{1.0};
+    double pitch_sensitivity{1.0};
+    double yaw_multiplier{2.0};
+    double pitch_multiplier{2.0};
+    double deadzone_degrees{0.5};
+    int max_move_per_frame{200};
+    InputBinding toggle_binding;
+    bool inverted_toggle{false};
+};
+
+struct HeadCursorProfile {
+    std::string name;
+    std::vector<std::string> application_ids;
+    bool enabled{true};
+    ProfileMode mode{ProfileMode::Custom};
+    HeadCursorSettings settings;
+};
+
+struct HeadCursorModuleConfig {
+    bool enabled{false};
+    HeadCursorSettings defaults;
+    std::vector<HeadCursorProfile> profiles;
+};
+
+struct HeadCursorResolvedSettings : HeadCursorSettings {
+};
+
 struct ConfigDocument {
     int version{3};
     CoreSettings core;
@@ -831,6 +862,7 @@ struct ConfigDocument {
     CropModuleConfig crop;
     ImageModuleConfig image;
     MirrorModuleConfig mirror;
+    HeadCursorModuleConfig head_cursor;
 };
 
 struct ResolvedRuntimeConfig {
@@ -844,6 +876,7 @@ struct ResolvedRuntimeConfig {
     CropResolvedSettings crop;
     ImageResolvedSettings image;
     MirrorResolvedSettings mirror;
+    HeadCursorResolvedSettings head_cursor;
 };
 
 const char* ToString(LogLevel level);

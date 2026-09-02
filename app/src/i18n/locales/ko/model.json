@@ -20,7 +20,8 @@
     "turbo": "Turbo",
     "framegen": "Frame Generation",
     "crop": "Performance Crop",
-    "image": "선명도 및 색상"
+    "image": "선명도 및 색상",
+    "headCursor": "Head Cursor"
   },
   "defaults": {
     "newProfile": "새 프로필",

@@ -65,6 +65,10 @@
       "label": "Sharpening & Color",
       "subtitle": "Sharpen the image and adjust its colors"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "Control the mouse cursor by moving your head"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "Rotation tuning - watch your six!"

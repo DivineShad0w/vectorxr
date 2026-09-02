@@ -20,7 +20,8 @@
     "turbo": "Turbo",
     "framegen": "Frame Generation",
     "crop": "Performance Crop",
-    "image": "銳利化與色彩"
+    "image": "銳利化與色彩",
+    "headCursor": "Head Cursor"
   },
   "defaults": {
     "newProfile": "新設定檔",

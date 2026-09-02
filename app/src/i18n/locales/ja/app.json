@@ -63,6 +63,10 @@
       "label": "シャープネスとカラー",
       "subtitle": "画像をシャープにして色を調整"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "頭の動きでマウス カーソルを操作"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "回転の調整 - 後方を確認しよう!"

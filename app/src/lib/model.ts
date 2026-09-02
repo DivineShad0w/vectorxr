@@ -9,7 +9,7 @@ import { formatList, t } from '../i18n/index.ts'
 import { isLocaleCode, type LocaleCode } from '../i18n/locales.ts'
 import { en } from '../i18n/locales/en/index.ts'
 
-export type AppTab = 'osd' | 'home' | 'core' | 'registry' | 'discovery' | 'layers' | 'guides' | 'supporters' | 'about' | 'depthxr' | 'pivotxr' | 'quadviews' | 'turbo' | 'framegen' | 'crop' | 'image' | 'screenshots' | 'mirror'
+export type AppTab = 'osd' | 'home' | 'core' | 'registry' | 'discovery' | 'layers' | 'guides' | 'supporters' | 'about' | 'depthxr' | 'pivotxr' | 'quadviews' | 'turbo' | 'framegen' | 'crop' | 'image' | 'screenshots' | 'mirror' | 'headCursor'
 // Option values are key names saved in chords; labels are read when shown, so
 // a change of language applies.
 export const keyboardBindingKeyGroups = [
@@ -1171,6 +1171,31 @@ export function mirrorWindowSize(settings: Pick<MirrorSettings, 'aspect' | 'widt
   return { width: settings.width, height }
 }
 
+export interface HeadCursorConfig {
+  enabled: boolean
+  yawSensitivity: number
+  pitchSensitivity: number
+  yawMultiplier: number
+  pitchMultiplier: number
+  deadzoneDegrees: number
+  maxMovePerFrame: number
+  toggleBinding: InputBinding
+  invertedToggle: boolean
+}
+
+export interface HeadCursorModuleConfig {
+  enabled: boolean
+  defaults: HeadCursorConfig
+  profiles: HeadCursorProfileConfig[]
+}
+
+export interface HeadCursorProfileConfig {
+  name: string
+  enabled: boolean
+  applicationIds: string[]
+  settings: HeadCursorConfig
+}
+
 // One row of the layer-written runtime-pacing.json sidecar: what Auto pacing
 // learned about a runtime. Read-only facts; user intent lives in the config.
 export interface RuntimePacingObservation {
@@ -1233,6 +1258,7 @@ export interface VectorXRConfig {
     crop: CropModuleConfig
     image: ImageModuleConfig
     mirror: MirrorModuleConfig
+    headCursor: HeadCursorModuleConfig
   }
 }
 
@@ -1496,6 +1522,20 @@ export function defaultQuadViewsSettings(): QuadViewsSettings {
   }
 }
 
+export function defaultHeadCursorConfig(): HeadCursorConfig {
+  return {
+    enabled: false,
+    yawSensitivity: 1.0,
+    pitchSensitivity: 1.0,
+    yawMultiplier: 2.0,
+    pitchMultiplier: 2.0,
+    deadzoneDegrees: 0.5,
+    maxMovePerFrame: 200,
+    toggleBinding: defaultNoneBinding(),
+    invertedToggle: false,
+  }
+}
+
 export function defaultSoundFeedback(): SoundFeedback {
   return {
     enabled: false,
@@ -1574,6 +1614,11 @@ export function defaultConfig(): VectorXRConfig {
       crop: defaultCropModule(),
       image: defaultImageModule(),
       mirror: defaultMirrorModule(),
+      headCursor: {
+        enabled: false,
+        defaults: defaultHeadCursorConfig(),
+        profiles: [],
+      },
     },
   }
 }
@@ -1709,6 +1754,18 @@ export function createTurboProfile(applicationIds: string[] = []): TurboProfileC
     name: defaultProfileName(),
     enabled: true,
     applicationIds,
+  }
+}
+
+export function createHeadCursorProfile(
+  defaultSettings: HeadCursorConfig,
+  applicationIds: string[] = [],
+): HeadCursorProfileConfig {
+  return {
+    name: defaultProfileName(),
+    enabled: true,
+    applicationIds,
+    settings: { ...defaultSettings },
   }
 }
 
@@ -1890,6 +1947,22 @@ function normalizeQuadViewsSettings(value: unknown, fallback: QuadViewsSettings)
     verticalOffsetDegrees: normalizeNumber(source.verticalOffsetDegrees, fallback.verticalOffsetDegrees),
     gazeSmoothing: normalizeNumber(source.gazeSmoothing, fallback.gazeSmoothing),
     gazeDeadzoneDegrees: normalizeNumber(source.gazeDeadzoneDegrees, fallback.gazeDeadzoneDegrees),
+  }
+}
+
+function normalizeHeadCursorSettings(value: unknown, fallback: HeadCursorConfig): HeadCursorConfig {
+  const source = isRecord(value) ? value : {}
+
+  return {
+    enabled: normalizeBoolean(source.enabled, fallback.enabled),
+    yawSensitivity: normalizeNumber(source.yawSensitivity, fallback.yawSensitivity),
+    pitchSensitivity: normalizeNumber(source.pitchSensitivity, fallback.pitchSensitivity),
+    yawMultiplier: normalizeNumber(source.yawMultiplier, fallback.yawMultiplier),
+    pitchMultiplier: normalizeNumber(source.pitchMultiplier, fallback.pitchMultiplier),
+    deadzoneDegrees: normalizeNumber(source.deadzoneDegrees, fallback.deadzoneDegrees),
+    maxMovePerFrame: normalizeNumber(source.maxMovePerFrame, fallback.maxMovePerFrame),
+    toggleBinding: normalizeInputBinding(source.toggleBinding, fallback.toggleBinding),
+    invertedToggle: normalizeBoolean(source.invertedToggle, fallback.invertedToggle),
   }
 }
 
@@ -2398,6 +2471,7 @@ function normalizeVectorXRConfig(value: unknown): VectorXRConfig {
   const image = isRecord(modules.image) ? modules.image : {}
   // Optional: configs written before the stabilized mirror window have no mirror block.
   const mirror = isRecord(modules.mirror) ? modules.mirror : {}
+  const headCursor = isRecord(modules.headCursor) ? modules.headCursor : {}
   const depthProfileValues = Array.isArray(depthxr.profiles) ? depthxr.profiles : []
   const pivotProfileValues = Array.isArray(pivotxr.profiles) ? pivotxr.profiles : []
   const quadViewsProfileValues = Array.isArray(quadviews.profiles) ? quadviews.profiles : []
@@ -2407,6 +2481,7 @@ function normalizeVectorXRConfig(value: unknown): VectorXRConfig {
   const imageProfileValues = Array.isArray(image.profiles) ? image.profiles : []
   const mirrorProfileValues = Array.isArray(mirror.profiles) ? mirror.profiles : []
   const legacyTurboExperimental = normalizeTurboExperimental(turbo.experimental)
+  const headCursorProfileValues = Array.isArray(headCursor.profiles) ? headCursor.profiles : []
   const applicationValues = Array.isArray(source.applications) ? source.applications : []
   const applications: RegisteredApplication[] = []
 
@@ -2662,6 +2737,23 @@ function normalizeVectorXRConfig(value: unknown): VectorXRConfig {
           }
         }),
       },
+
+      headCursor: {
+        enabled: normalizeBoolean(headCursor.enabled, fallback.modules.headCursor!.enabled),
+        defaults: normalizeHeadCursorSettings(headCursor.defaults, fallback.modules.headCursor!.defaults),
+        profiles: headCursorProfileValues.map((profileValue) => {
+          const profile = isRecord(profileValue) ? profileValue : {}
+          const settings = normalizeHeadCursorSettings(profile.settings, fallback.modules.headCursor!.defaults)
+          const applicationIds = applicationIdsFromProfile(profile, applications)
+
+          return {
+            name: normalizeString(profile.name, defaultProfileName()),
+            enabled: normalizeBoolean(profile.enabled, true),
+            applicationIds,
+            settings,
+          }
+        }),
+      },
     },
   }
 }
@@ -2678,7 +2770,7 @@ export function cloneConfig(config: VectorXRConfig): VectorXRConfig {
   return JSON.parse(JSON.stringify(config)) as VectorXRConfig
 }
 
-export type ModuleId = 'depthxr' | 'pivotxr' | 'quadviews' | 'turbo' | 'framegen' | 'crop' | 'image'
+export type ModuleId = 'depthxr' | 'pivotxr' | 'quadviews' | 'turbo' | 'framegen' | 'crop' | 'image' | 'headCursor'
 
 // Read when shown, so a change of language applies.
 export const moduleLabels: Readonly<Record<ModuleId, string>> = {
@@ -2689,6 +2781,7 @@ export const moduleLabels: Readonly<Record<ModuleId, string>> = {
   get framegen() { return t('model.modules.framegen') },
   get crop() { return t('model.modules.crop') },
   get image() { return t('model.modules.image') },
+  get headCursor() { return t('model.modules.headCursor') },
 }
 
 export interface ModuleApplicationState {
@@ -2699,9 +2792,9 @@ export interface ModuleApplicationState {
 
 // Mirrors the layer's resolver: the first enabled profile targeting the app wins.
 export function moduleStateForApplication(config: VectorXRConfig, moduleId: ModuleId, applicationId: string): ModuleApplicationState {
-  const module = config.modules[moduleId]
+  const module = config.modules[moduleId]!
 
-  const profiles: Array<DepthXRProfileConfig | PivotXRProfileConfig | QuadViewsProfileConfig | TurboProfileConfig | FrameGenProfileConfig | CropProfileConfig | ImageProfileConfig> = module.profiles
+  const profiles: Array<DepthXRProfileConfig | PivotXRProfileConfig | QuadViewsProfileConfig | TurboProfileConfig | FrameGenProfileConfig | CropProfileConfig | ImageProfileConfig | HeadCursorProfileConfig> = module.profiles
   for (const [index, profile] of profiles.entries()) {
     if (!profile.enabled || !profile.applicationIds.includes(applicationId)) {
       continue

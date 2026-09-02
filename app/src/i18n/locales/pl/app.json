@@ -69,6 +69,10 @@
       "label": "Ostrość i kolor",
       "subtitle": "Wyostrz obraz i dopasuj jego kolory"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "Sterowanie kursorem myszy za pomocą ruchów głowy"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "Dostrajanie obrotu — pilnuj swojego ogona!"

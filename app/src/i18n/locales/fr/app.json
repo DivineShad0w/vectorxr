@@ -65,6 +65,10 @@
       "label": "Netteté et couleur",
       "subtitle": "Accentuer l’image et ajuster ses couleurs"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "Contrôler le curseur de la souris en bougeant la tête"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "Réglage de la rotation - surveillez vos six heures !"

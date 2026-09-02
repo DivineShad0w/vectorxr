@@ -20,7 +20,8 @@
     "turbo": "Turbo",
     "framegen": "Frame Generation",
     "crop": "Performance Crop",
-    "image": "シャープネスとカラー"
+    "image": "シャープネスとカラー",
+    "headCursor": "Head Cursor"
   },
   "defaults": {
     "newProfile": "新しいプロファイル",

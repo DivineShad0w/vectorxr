@@ -63,6 +63,10 @@
       "label": "锐化与色彩",
       "subtitle": "锐化图像并调整色彩"
     },
+    "headCursor": {
+      "label": "Head Cursor",
+      "subtitle": "用头部移动控制鼠标光标"
+    },
     "pivotxr": {
       "label": "Pivot",
       "subtitle": "旋转调校 - 留意你的六点钟！"

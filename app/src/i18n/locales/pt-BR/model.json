@@ -20,7 +20,8 @@
     "turbo": "Turbo",
     "framegen": "Frame Generation",
     "crop": "Performance Crop",
-    "image": "Nitidez e cor"
+    "image": "Nitidez e cor",
+    "headCursor": "Head Cursor"
   },
   "defaults": {
     "newProfile": "Novo perfil",
